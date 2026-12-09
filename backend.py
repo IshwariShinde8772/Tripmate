@@ -53,7 +53,7 @@ if not GROQ_API_KEY:
 
 llm = ChatGroq(
     model="qwen/qwen3.8-27b",
-    max_tokens=900,
+    max_tokens=990,
     api_key=GROQ_API_KEY
 )
 
@@ -114,7 +114,7 @@ def hotel_agent(state: TravelState):
 
 def itinerary_agent(state: TravelState):
     prompt = f"""
-Create a complete travel itinerary.
+Create a complete but concise day-by-day travel itinerary.
 
 User Query:
 {state['user_query']}
@@ -125,7 +125,10 @@ Flight Results:
 Hotel Results:
 {state['hotel_results']}
 
-Make the itinerary practical, budget-aware, and easy to follow.
+Include every requested trip day. For each day, give a morning, afternoon, and
+evening idea, with one practical transit or pacing note where useful. Use a
+Markdown heading for each day and short bullets. Do not add a separate intro,
+flight report, or hotel report; those are included in the final response.
 """
 
     response = llm.invoke([
@@ -161,19 +164,24 @@ Hotels:
 Itinerary:
 {state['itinerary']}
 
-Format the final answer beautifully using these sections:
+Return a complete Markdown plan with these exact sections and headings:
 
-1. Trip Summary
-2. Flight Information
-3. Hotel Suggestions
-4. Day-by-Day Itinerary
-5. Estimated Budget
-6. Final Recommendations
+## Trip Summary
+## Flight Information
+## Hotel Suggestions
+## Day-by-Day Itinerary
+## Final Recommendations
+## Estimated Budget
 
-Important:
-- Be clear and practical.
-- Mention that live flight API may not provide ticket prices if pricing is unavailable.
-- Keep the response useful for real travel planning.
+Include every section and every requested trip day. Use concise bullets rather
+than long paragraphs: summarize the trip, give the most useful flight details,
+include available hotel names/areas and links, then use the supplied itinerary.
+Do not repeat the whole itinerary in other sections. In the budget, show
+per-person or total estimates with the currency and a simple breakdown. Never
+invent live flight fares or hotel prices; label unavailable prices clearly and
+separate researched facts from estimates. If a detail is unavailable, state
+that briefly instead of omitting its section. Keep the whole answer concise
+enough to finish within the response limit.
 """
 
     response = llm.invoke([
