@@ -83,8 +83,7 @@ def flight_agent(state: TravelState):
         "flight_results": flight_data,
         "messages": [
             AIMessage(content="Flight results fetched.")
-        ],
-        "llm_calls": state.get("llm_calls", 0) + 1
+        ]
     }
 
 
@@ -101,8 +100,7 @@ def hotel_agent(state: TravelState):
         "hotel_results": hotel_results,
         "messages": [
             AIMessage(content="Hotel information fetched.")
-        ],
-        "llm_calls": state.get("llm_calls", 0) + 1
+        ]
     }
 
 
@@ -114,7 +112,7 @@ def hotel_agent(state: TravelState):
 
 def itinerary_agent(state: TravelState):
     prompt = f"""
-Create a complete but concise day-by-day travel itinerary.
+Create the complete final travel plan in concise Markdown.
 
 User Query:
 {state['user_query']}
@@ -125,14 +123,29 @@ Flight Results:
 Hotel Results:
 {state['hotel_results']}
 
-Include every requested trip day. For each day, give a morning, afternoon, and
-evening idea, with one practical transit or pacing note where useful. Use a
-Markdown heading for each day and short bullets. Do not add a separate intro,
-flight report, or hotel report; those are included in the final response.
+Use these sections in this exact order:
+## Trip Summary
+## Flight Information
+## Hotel Suggestions
+## Day-by-Day Itinerary
+## Final Recommendations
+## Estimated Budget
+
+Include every requested trip day. Give each day one compact bullet that covers
+morning, afternoon, and evening. Keep other sections to 1-3 useful bullets.
+Use only supplied flight and hotel facts; clearly say when live fares or hotel
+prices are unavailable. Give a simple budget breakdown, label estimates, and
+put the budget last. Avoid introductions, repeated details, and filler.
 """
 
     response = llm.invoke([
-        SystemMessage(content="You are an expert travel planner."),
+        SystemMessage(
+            content=(
+                "You are a practical travel planner. Be concise but include "
+                "every requested section and itinerary day. Never invent live "
+                "availability or prices."
+            )
+        ),
         HumanMessage(content=prompt)
     ])
 
@@ -149,49 +162,8 @@ flight report, or hotel report; those are included in the final response.
 # =========================
 
 def final_agent(state: TravelState):
-    final_prompt = f"""
-Generate the final travel response for the user.
-
-User Request:
-{state['user_query']}
-
-Flights:
-{state['flight_results']}
-
-Hotels:
-{state['hotel_results']}
-
-Itinerary:
-{state['itinerary']}
-
-Return a complete Markdown plan with these exact sections and headings:
-
-## Trip Summary
-## Flight Information
-## Hotel Suggestions
-## Day-by-Day Itinerary
-## Final Recommendations
-## Estimated Budget
-
-Include every section and every requested trip day. Use concise bullets rather
-than long paragraphs: summarize the trip, give the most useful flight details,
-include available hotel names/areas and links, then use the supplied itinerary.
-Do not repeat the whole itinerary in other sections. In the budget, show
-per-person or total estimates with the currency and a simple breakdown. Never
-invent live flight fares or hotel prices; label unavailable prices clearly and
-separate researched facts from estimates. If a detail is unavailable, state
-that briefly instead of omitting its section. Keep the whole answer concise
-enough to finish within the response limit.
-"""
-
-    response = llm.invoke([
-        SystemMessage(content="You are a professional AI travel booking assistant."),
-        HumanMessage(content=final_prompt)
-    ])
-
     return {
-        "messages": [response],
-        "llm_calls": state.get("llm_calls", 0) + 1
+        "messages": [AIMessage(content=state["itinerary"])]
     }
 
 
