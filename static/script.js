@@ -36,7 +36,7 @@ function hideError() {
 }
 
 function formatPlanMarkdown(answer) {
-    const sectionNames = "Trip Summary|Flight Information|Hotel Suggestions|Day-by-Day Itinerary|Estimated Budget|Estimated Costs?|Estimated Trip Budget|Estimated Trip Costs?|Trip Cost Estimate|Cost Estimate|Cost Estimation|Cost Breakdown|Budget Breakdown|Final Recommendations";
+    const sectionNames = "Trip Summary|Flight Information|Hotel Suggestions|Weather Information|Day-by-Day Itinerary|Estimated Budget|Estimated Costs?|Estimated Trip Budget|Estimated Trip Costs?|Trip Cost Estimate|Cost Estimate|Cost Estimation|Cost Breakdown|Budget Breakdown|Final Recommendations";
 
     return answer
         .replace(/^```(?:markdown)?\s*([\s\S]*?)```$/i, "$1")
@@ -48,7 +48,7 @@ function formatPlanMarkdown(answer) {
             }
         )
         .replace(
-            /^[ \t]*(?:\*\*)?(Day\s+\d+\s*[:—-].+?)(?:\*\*)?[ \t]*$/gim,
+            /^[ \t]*(?:#{1,4}[ \t]*)?(?:\*\*)?(Day\s+\d+\s*[:—–-].+?)(?:\*\*)?[ \t]*$/gim,
             "### $1"
         );
 }
@@ -141,7 +141,7 @@ async function sendMessage() {
         currentThreadId = data.thread_id;
         localStorage.setItem("travel_thread_id", currentThreadId);
 
-        showResult(data.answer, data.thread_id);
+        showResult(data.itinerary || data.answer, data.thread_id);
 
     } catch (error) {
         showError(error.message);

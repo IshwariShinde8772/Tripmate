@@ -1149,7 +1149,8 @@ textarea:focus-visible {
   line-height: 1.2;
 }
 
-.markdown-content > h2 {
+.markdown-content > h2,
+.trip-plan-content > h3 {
   margin: 25px 0 12px;
   padding: 9px 12px;
   border-left: 3px solid var(--green);
@@ -1159,13 +1160,6 @@ textarea:focus-visible {
   font-size: 15px;
   letter-spacing: 0;
   line-height: 1.45;
-}
-
-.markdown-content > h3 {
-  margin-top: 20px;
-  color: #3c574a;
-  font-size: 13px;
-  letter-spacing: 0;
 }
 
 .markdown-content h2:first-child,
